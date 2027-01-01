@@ -1,0 +1,17 @@
+
+/* V3: illustration and accessible hero actions; real club photo stays intact. */
+.hero.clubHero {background:linear-gradient(122deg,#0a245c 0%,#123c91 48%,#1557b2 100%);gap:0;padding:0;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);align-items:stretch;}
+.hero.clubHero .heroCopy {position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:clamp(24px,3.2vw,48px);min-height:clamp(280px,30vw,400px);box-sizing:border-box;}
+.ecHeroCircuit {position:absolute;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none;}
+.hero.clubHero .heroCopy:before {content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 0%,#0d2b69b0 32%,#0c2c6ad9 64%,transparent 100%);pointer-events:none;}
+.hero.clubHero .heroMark {display:flex;color:#d9efff;margin-bottom:12px;}
+.hero.clubHero h1 {color:white;letter-spacing:-.045em;font-size:clamp(1.95rem,3.55vw,3.4rem);}
+.hero.clubHero .heroCopy p {color:#eaf3ff;max-width:36ch;margin:9px 0 13px;}
+.hero.clubHero .heroCopy .actions {display:flex;flex-wrap:wrap;gap:9px;margin-top:9px;}
+html .hero.clubHero .heroCopy .actions .btn:not(.ghost) {color:#123771;background:#fff;border-color:#fff;font-weight:700;box-shadow:0 3px 12px #091b5033;}
+html .hero.clubHero .heroCopy .actions .btn.ghost {color:#fff;background:#133775a8;border:1px solid #c3e7ff94;font-weight:650;}
+html .hero.clubHero .heroCopy .actions .btn.ghost:hover {color:#fff;background:#2662a7;border-color:#e3f4ff;}
+.hero.clubHero .heroCopy .actions .btn:focus-visible {outline:3px solid #a4f2ff;outline-offset:3px;}
+.hero.clubHero .clubHeroPhoto {align-self:center;margin:clamp(12px,1.7vw,24px) clamp(12px,1.7vw,24px) clamp(12px,1.7vw,24px) 0;border:1px solid #a9d7ff50;width:auto;}
+@media(max-width:800px){.hero.clubHero{grid-template-columns:1fr;}.hero.clubHero .heroCopy{min-height:270px;padding:28px 20px;}.hero.clubHero .clubHeroPhoto{margin:0 14px 14px;}.hero.clubHero .heroCopy p{max-width:100%;}.ecHeroCircuit{opacity:.8;}}
+@media(max-width:420px){.hero.clubHero .heroCopy{min-height:250px;padding:23px 16px;}.hero.clubHero .heroCopy .actions .btn{padding:10px 11px;}.hero.clubHero .heroCopy .actions .btn .ic{display:inline-block;width:15px;height:15px;}}
