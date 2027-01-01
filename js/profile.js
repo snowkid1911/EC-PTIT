@@ -407,9 +407,11 @@ const D24_ROWS = {
     'd24-48',
   ],
   'Nhập môn trí tuệ nhân tạo': ['INT1341', 'Nhập môn trí tuệ nhân tạo', 3, 'Chưa rõ', 'd24-49'],
-  'Đồ án thiết kế hệ thống nhúng': ['', 'Đồ án thiết kế hệ thống nhúng', null, 'Chưa rõ', 'd24-50'],
+  'Đồ án thiết kế hệ thống nhúng': ['ELE1413', 'Đồ án thiết kế hệ thống nhúng', 2, 'Chưa rõ', 'd24-50'],
   'Tiếng Anh (Course 3 Plus)': ['BAS1160', 'Tiếng Anh (Course 3 Plus)', 2, 'MT:BAS1159', 'd24-51'],
-  'Kỹ năng đổi mới sáng tạo': ['SKD1111', 'Kỹ năng đổi mới sáng tạo', null, 'Chưa rõ', 'd24-skd1111'],
+  'Kỹ năng đổi mới sáng tạo': ['SKD1111', 'Kỹ năng đổi mới sáng tạo', 1, 'Chưa rõ', 'd24-skd1111'],
+  'Thực tập tốt nghiệp': ['ELE15117', 'Thực tập tốt nghiệp', 6],
+  'Đồ án tốt nghiệp': ['ELE15118', 'Đồ án tốt nghiệp', 6],
 };
 const D24_COMMON = [
   'Giải tích 1',
@@ -480,6 +482,8 @@ const D24_TRACKS = {
     'Thiết kế vi mạch số',
   ],
 };
+// HK9 tham khảo https://sea.ptit.edu.vn/chuong-trinh-cong-nghe-ky-thuat-dien-dien-tu-nam-2023/
+const D24_FINAL = ['Thực tập tốt nghiệp', 'Đồ án tốt nghiệp'];
 const D24_PLAN = {
   'Thiết kế vi mạch': [
     ['Giải tích 1', 'Đại số', 'Tin học cơ sở 1', 'Triết học Mác - Lênin'],
@@ -541,6 +545,7 @@ const D24_PLAN = {
       'Thiết kế vi mạch tương tự',
       'Thực tập chuyên sâu',
     ],
+    D24_FINAL,
   ],
   'Điện tử máy tính': [
     ['Giải tích 1', 'Đại số', 'Tin học cơ sở 1', 'Triết học Mác - Lênin'],
@@ -602,8 +607,21 @@ const D24_PLAN = {
       'Thị giác máy tính',
       'Thiết kế vi mạch số',
     ],
+    D24_FINAL,
   ],
 };
+function curriculumPlan(cohort, major, track) {
+  let plan;
+  if (major !== 'electronics') {
+    plan = EXTRA_PLANS[major === 'automation' ? track : major];
+  } else if (cohort !== 'D24') {
+    plan = D25_ELECTRONICS[track];
+  } else {
+    plan = D24_PLAN[track].map(term => term.map(name => [name, D24_ROWS[name][2], D24_ROWS[name][0]]));
+  }
+  // Chỉ bỏ kỳ dành riêng cho tốt nghiệp, giữ thực tập chuyên sâu và đồ án môn học.
+  return plan?.filter(term => !term.every(([name]) => /tốt nghiệp$/i.test(name)));
+}
 let gradeTab = 'total',
   curriculumCohort = '',
   curriculumMajor = '',
@@ -677,46 +695,25 @@ function curriculumPage() {
       [curriculumTrack, p.track].find((t) => tracks.includes(t)) ||
       (m === 'electronics' ? 'Thiết kế vi mạch' : tracks[0]),
     year = 2000 + Number(c.slice(1));
-  const sourceCohort = m === 'electronics' ? c : m === 'uav' ? 'D26' : 'D25',
-    d24 = m === 'electronics' && c === 'D24',
-    newElectronics = m === 'electronics' && c !== 'D24',
-    semi = m === 'semiconductor',
-    auto = m === 'automation',
-    uav = m === 'uav',
-    telecom = m === 'telecom';
-  const plan = d24
-    ? D24_PLAN[track].map((ns, i) =>
-        ns.map((n) => [n, track === 'Điện tử máy tính' && i === 7 ? null : D24_ROWS[n][2]]),
-      )
-    : newElectronics
-      ? D25_ELECTRONICS[track]
-      : semi
-        ? EXTRA_PLANS.semiconductor
-        : auto
-          ? EXTRA_PLANS[track]
-          : uav || telecom
-            ? EXTRA_PLANS[m]
-            : [];
-  const all = plan.flat(),
-    total = all.reduce((s, r) => s + (r[1] ?? 0), 0),
-    missing = all.some((r) => r[1] == null);
+  const plan = curriculumPlan(c, m, track);
+  const all = plan.flat();
   const link = (n, id) => driveCourseCell(n, id);
   const table = (ns, semester) =>
     `<div class="curriculum-scroll elective-curriculum-scroll"><table class="curriculum-table elective-curriculum-table"><thead><tr>${['Mã MH', 'Tên học phần', 'Số TC', 'Tài liệu Google Drive'].map((x) => `<th>${x}</th>`).join('')}</tr></thead><tbody>${ns
-      .map(([n, tc], rowIndex) => {
-        const r = d24 || newElectronics ? D24_ROWS[n] : null;
+      .map(([n, tc, code], rowIndex) => {
+        const r = m === 'electronics' ? D24_ROWS[n] : null;
         const isElective = /^(Học phần tự chọn|Tự chọn)\s*\d+/i.test(n);
         if (isElective) {
-          const options = newElectronics && /^Học phần tự chọn/.test(n)
-            ? ELECTRONICS_OPTIONS : semi && SEMI_OPTIONS[n]
-              ? SEMI_OPTIONS[n].map((x) => [x, 3]) : [];
-          return electiveGroupHTML(n, tc, options, JSON.stringify([c,m,track,semester,rowIndex,n]), semi && tc !== 3);
+          const options = curriculumOptions(m, track, n);
+          // Keep saved choices keyed to the original positions before removing the duplicate course.
+          const savedIndex = m === 'telecom' && semester === 8 ? rowIndex + 1 : rowIndex;
+          return electiveGroupHTML(n, tc, options, JSON.stringify([c,m,track,semester,savedIndex,n]), options.some(([, credits]) => credits > tc));
         }
-        return `<tr class="regular-course-row"><td><code>${esc(courseCode(n) || r?.[0] || '—')}</code></td><td><b>${esc(n)}</b></td><td>${tc ?? '—'}</td><td>${link(n, r?.[4])}</td></tr>`;
+        return `<tr class="regular-course-row"><td><code>${esc(code || courseCode(n) || r?.[0] || '—')}</code></td><td><b>${esc(n)}</b></td><td>${tc ?? '—'}</td><td>${link(n, r?.[4])}</td></tr>`;
       })
       .join('')}</tbody></table></div>`;
-  return `<div class="card curriculum-filters"><label>Chọn khóa<select onchange="curriculumCohort=this.value;curriculumTrack='';if(!programsFor(this.value).some(x=>x.id===curriculumMajor))curriculumMajor='';render()">${[26, 25, 24].map((n) => `<option value="D${n}" ${c === 'D' + n ? 'selected' : ''}>Khóa D${n} (Tuyển sinh 20${n})</option>`).join('')}</select></label><label>Chọn ngành<select onchange="curriculumMajor=this.value;curriculumTrack='';render()">${available.map((x) => `<option value="${x.id}" ${m === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>${tracks.length ? `<label>Chuyên ngành<select onchange="curriculumTrack=this.value;render()">${tracks.map((t) => `<option ${track === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>` : ''}</div><h2>${esc(prog.name)}</h2><p class="muted">${c} · ${esc(track || 'Đại trà')} · ${all.length} học phần</p>${plan.length ? `<p class="notice">${c !== sourceCohort ? `Chưa có dữ liệu riêng cho ${c}. Đang hiển thị chương trình tham khảo ${sourceCohort}; năm học tính theo khóa đang chọn. ` : ''}${plan.length} học kỳ · ${total} tín chỉ ${missing ? 'đã xác định' : 'theo dữ liệu cung cấp'}. ${newElectronics && track === 'Thiết kế vi mạch' ? 'Kỳ 7 và 8 đều ghi Học phần tự chọn 1 theo dữ liệu cung cấp.' : semi ? 'Học kỳ 8 có hai dòng Thiết kế vi mạch tín hiệu trộn (2 và 8 TC); nhóm tự chọn 3, 4 ghi 2 TC nhưng từng môn ghi 3 TC. Giữ nguyên để đối chiếu.' : auto ? 'Tạm xếp vào D25; Đại số 8 TC theo dữ liệu gửi, cần xác nhận.' : telecom ? 'Tạm xếp vào D25. Học kỳ 8 có hai dòng Lập trình hướng đối tượng (mỗi dòng 3 TC); giữ nguyên để đối chiếu.' : uav ? 'Dữ liệu UAV áp dụng cho D26. Các nhóm tự chọn chưa có danh sách môn lựa chọn.' : ''}</p>` : ''}${Array.from(
-    { length: plan.length || 9 },
+  return `<div class="card curriculum-filters"><label>Chọn khóa<select onchange="curriculumCohort=this.value;curriculumTrack='';if(!programsFor(this.value).some(x=>x.id===curriculumMajor))curriculumMajor='';render()">${[26, 25, 24].map((n) => `<option value="D${n}" ${c === 'D' + n ? 'selected' : ''}>Khóa D${n} (Tuyển sinh 20${n})</option>`).join('')}</select></label><label>Chọn ngành<select onchange="curriculumMajor=this.value;curriculumTrack='';render()">${available.map((x) => `<option value="${x.id}" ${m === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>${tracks.length ? `<label>Chuyên ngành<select onchange="curriculumTrack=this.value;render()">${tracks.map((t) => `<option ${track === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>` : ''}</div><h2>${esc(prog.name)}</h2><p class="muted">${c} · ${esc(track || 'Đại trà')} · ${all.length} học phần</p>${Array.from(
+    { length: plan.length },
     (_, i) => {
       const y = year + Math.floor(i / 2),
         ns = plan[i] || [],

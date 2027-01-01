@@ -269,27 +269,28 @@ function gpLoadPlan() {
   let m = $('#gpMajor').value,
     t = $('#gpTrack').value,
     y = $('#gpYear').value,
-    plan =
-      m === 'electronics' && y !== 'D24'
-        ? D25_ELECTRONICS[t]
-        : m === 'electronics'
-          ? D24_PLAN[t].map((ns, i) =>
-              ns.map((n) => [n, t === 'Điện tử máy tính' && i === 7 ? null : D24_ROWS[n][2]]),
-            )
-          : EXTRA_PLANS[m === 'automation' ? t : m];
+    plan = curriculumPlan(y, m, t);
   if (!plan) return;
   let p = gp(),
     seen = new Set(p.terms.flatMap((t) => t.courses).map((c) => c.name.toLowerCase()));
   plan.forEach((rows, i) => {
+    let term = p.terms.find((t) => t.planIndex === i);
+    if (term && m === 'electronics' && y === 'D24') {
+      for (const [name, tc, code] of rows) {
+        const existing = term.courses.find(c => c.name === name);
+        if (!existing) continue;
+        if (existing.tc == null || existing.tc === '') existing.tc = tc;
+        if (!existing.code && code) existing.code = code;
+      }
+    }
     let additions = rows
       .filter(([n]) =>
         /^Học phần tự chọn/.test(n)
           ? !p.terms.some((t) => t.planIndex === i && t.courses.some((c) => c.name === n))
           : !seen.has(n.toLowerCase()),
       )
-      .map(([name, tc]) => ({ name, tc, code: D24_ROWS[name]?.[0] || courseCode(name) || '', grade: '', improve: '', count: true }));
+      .map(([name, tc, code]) => ({ name, tc, code: code || courseCode(name) || (m === 'electronics' ? D24_ROWS[name]?.[0] : '') || '', grade: '', improve: '', count: true }));
     if (!additions.length) return;
-    let term = p.terms.find((t) => t.planIndex === i);
     if (!term) {
       term = { name: `Học kỳ ${i + 1} · Năm ${Math.floor(i / 2) + 1}`, planIndex: i, courses: [] };
       p.terms.push(term);

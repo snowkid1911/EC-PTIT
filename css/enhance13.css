@@ -1,0 +1,22 @@
+.ec13-stats{display:grid;gap:12px;margin:14px 0}
+.ec13-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.ec13-kpi{padding:14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);display:grid;gap:4px}
+.ec13-kpi span{font-size:12px;color:var(--muted);font-weight:600}
+.ec13-kpi b{font-size:22px;line-height:1.2}
+.ec13-bars{display:grid;gap:10px}
+.ec13-bar{display:grid;gap:5px}
+.ec13-bar-head{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.ec13-track{height:9px;border-radius:999px;background:var(--line);overflow:hidden}
+.ec13-fill{height:100%;border-radius:999px;background:var(--brand);transition:width .3s ease}
+.ec13-fill.low{background:#e05252}
+.ec13-fill.mid{background:#e39b30}
+.ec13-fill.high{background:#22a06b}
+.ec13-rank-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ec13-rank-row:last-child{border-bottom:0}
+.ec13-medal{width:30px;text-align:center;font-weight:800;font-size:15px;flex:none}
+.ec13-avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;background:var(--line);display:grid;place-items:center;font-weight:700;flex:none}
+.ec13-rank-info{min-width:0;flex:1}
+.ec13-rank-info b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ec13-rank-score{text-align:right;flex:none}
+.ec13-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.ec13-share-box{margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(21,85,217,.08);font-size:13px;word-break:break-all}
