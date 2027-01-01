@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="css/codemirror.css">
 <link rel="stylesheet" href="css/material-palenight.css">
 
-<link rel="stylesheet" href="css/ec.css">
+<link rel="stylesheet" href="css/ec9.css">
 <link rel="stylesheet" href="css/home.css">
 <link rel="stylesheet" href="css/hero.css">
 <style>
@@ -24,7 +24,7 @@
 #ecPanel button{min-height:38px}
 @media(min-width:800px){#ecPanel form[data-form=question]{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 #ecPanel form[data-form=question]>:is(label:nth-child(1),label:nth-child(2),label:nth-child(7),label:nth-child(8),div){grid-column:1/-1}}
-</style></head>
+</style><link rel="preload" as="script" href="js/grade-profile.js"><link rel="preload" as="script" href="js/app9.js"><link rel="preconnect" href="https://tziaszqpzeotuhiptfpv.supabase.co" crossorigin></head>
 <body><svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
   <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 5v16" />
   <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /></symbol><symbol id="i-book-open-check" viewBox="0 0 24 24"><path d="M12 5v16" />
@@ -244,7 +244,7 @@
   <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
   <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></symbol></svg><div class="workspace">
 <header class="site-header"><div class="header-inner"><div class="header-top">
-<a class="site-brand" href="#home"><img class="brandmark" src="assets/image-331895.png" alt="Logo CLB Điện tử PTIT"><span>Ôn thi <b>EC</b><small>CLB Điện tử PTIT</small></span></a>
+<a class="site-brand" href="#home"><img class="brandmark" src="assets/image-238.png" alt="Logo CLB Điện tử PTIT"><span>Ôn thi <b>EC</b><small>CLB Điện tử PTIT</small></span></a>
 <nav id="sidebar" class="header-nav" aria-label="Điều hướng">
 <a href="#home" data-nav="home">Trang chủ</a>
 <a href="#subjects" data-nav="subjects">Trắc nghiệm</a>
@@ -258,22 +258,22 @@
 <details class="header-menu"><summary class="user-button" aria-label="Tài khoản"><span class="avatar" id="topAvatar"><svg class="ic" aria-hidden="true"><use href="#i-user-round"></use></svg></span><span id="topName">Khách</span><svg class="ic" aria-hidden="true"><use href="#i-chevron-down"></use></svg></summary><div class="dropdown" id="accountMenu"></div></details>
 <button class="iconbtn mobile" id="menuBtn" aria-label="Mở điều hướng"><svg class="ic" aria-hidden="true"><use href="#i-menu"></use></svg></button>
 </div></div></div><span id="breadcrumb" hidden></span><button id="topSearch" hidden></button><div hidden id="notifications"></div></header>
-<main id="main" tabindex="-1"><div class="loading">Đang mở Ôn thi EC…</div></main><footer class="site-footer"><div class="footer-inner"><div class="footer-grid"><section class="footer-intro"><a class="site-brand" href="#home"><img class="brandmark" src="assets/image-646998.png" alt="Logo CLB Điện tử PTIT"><span>Ôn thi <b>EC</b></span></a><p>Ôn thi trắc nghiệm và lập trình cho sinh viên PTIT. Chia sẻ tài liệu và công cụ học tập miễn phí.</p></section><section><h3>Tiện ích &amp; Cá nhân</h3><a href="#grades" onclick="gradeTab='total';if(location.hash==='#grades')render()">Công cụ tính điểm</a><a href="#grades" onclick="gradeTab='convert';if(location.hash==='#grades')render()">Đổi điểm hệ 10 sang 4</a><a href="#curriculum">Tài liệu học tập</a><a href="#grade-profile">Hồ sơ điểm</a><a href="#profile">Thông tin cá nhân</a></section><section><h3><a href="https://www.facebook.com/CLBDienTuPTIT" target="_blank" rel="noopener noreferrer">Cộng đồng &amp; Hỗ trợ</a></h3><a class="footer-community" href="https://www.facebook.com/CLBDienTuPTIT" target="_blank" rel="noopener noreferrer">CLB Điện tử PTIT · Facebook</a></section></div><div class="footer-bottom"><span>© 2026 Ôn thi EC · Dự án của sinh viên, không phải trang chính thức của Học viện.</span><span>Tài liệu và đề thi thuộc về tác giả biên soạn. Liên hệ để gỡ nội dung khi cần.</span></div></div></footer></div><div id="toast" role="status"></div><dialog id="modal"><div id="modalBody"></div></dialog><script src="js/worker.js?v=5"></script><script src="js/vendor/codemirror.js"></script>
-<script src="js/vendor/clike.js"></script>
-<script src="js/vendor/matchbrackets.js"></script>
-<script src="js/vendor/closebrackets.js"></script>
-<script src="js/bootstrap.js"></script>
-<script src="js/vendor/supabase.js"></script><script src="js/auth.js?v=8"></script>
+<main id="main" tabindex="-1"><div class="loading">Đang mở Ôn thi EC…</div></main><footer class="site-footer"><div class="footer-inner"><div class="footer-grid"><section class="footer-intro"><a class="site-brand" href="#home"><img class="brandmark" src="assets/image-238.png" alt="Logo CLB Điện tử PTIT"><span>Ôn thi <b>EC</b></span></a><p>Ôn thi trắc nghiệm và lập trình cho sinh viên PTIT. Chia sẻ tài liệu và công cụ học tập miễn phí.</p></section><section><h3>Tiện ích &amp; Cá nhân</h3><a href="#grades" onclick="gradeTab='total';if(location.hash==='#grades')render()">Công cụ tính điểm</a><a href="#grades" onclick="gradeTab='convert';if(location.hash==='#grades')render()">Đổi điểm hệ 10 sang 4</a><a href="#curriculum">Tài liệu học tập</a><a href="#grade-profile">Hồ sơ điểm</a><a href="#profile">Thông tin cá nhân</a></section><section><h3><a href="https://www.facebook.com/CLBDienTuPTIT" target="_blank" rel="noopener noreferrer">Cộng đồng &amp; Hỗ trợ</a></h3><a class="footer-community" href="https://www.facebook.com/CLBDienTuPTIT" target="_blank" rel="noopener noreferrer">CLB Điện tử PTIT · Facebook</a></section></div><div class="footer-bottom"><span>© 2026 Ôn thi EC · Dự án của sinh viên, không phải trang chính thức của Học viện.</span><span>Tài liệu và đề thi thuộc về tác giả biên soạn. Liên hệ để gỡ nội dung khi cần.</span></div></div></footer></div><div id="toast" role="status"></div><dialog id="modal"><div id="modalBody"></div></dialog><script src="js/worker.js?v=5"></script>
+
+
+
+<script src="js/bootstrap9.js"></script>
+<script src="js/vendor/supabase.js"></script><script src="js/auth9.js"></script>
 <script src="js/data.js"></script>
-<script src="js/math-questions.js"></script>
+
 <script src="js/profile.js?v=8"></script>
 
-<script src="js/social-questions.js"></script>
-<script src="js/extra-math.js"></script>
-<script src="js/catalog.js"></script>
-<script src="js/study.js"></script>
+
+
+<script src="js/catalog9.js"></script>
+<script src="js/study9.js"></script>
 <script src="js/lab.js?v=7"></script>
 
-<script src="js/images.js"></script>
-<script src="js/sync.js?v=7"></script><script src="js/admin.js?v=8"></script><script>ecStartGoogle()</script>
+
+<script src="js/sync.js?v=7"></script><script src="js/admin.js?v=8"></script><script src="js/perf9.js"></script><script>ecStartGoogle()</script>
 </body></html>
