@@ -60,6 +60,7 @@ for(const key of ["uav","telecom"]) for(const [name] of EXTRA_PLANS[key].flat().
 const COURSE_CODES = {
   "Mạch điện": "ELE1342",
   "Nhập môn điều khiển và TĐH": "ELE1340",
+  "Nhập môn điều khiển và tự động hóa": "ELE1340",
   "Kỹ thuật điện tử": "ELE1343",
   "Ngôn ngữ lập trình C++": "INT1339",
   "Phần mềm mô phỏng": "ELE1341",
