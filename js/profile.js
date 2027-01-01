@@ -410,8 +410,6 @@ const D24_ROWS = {
   'Đồ án thiết kế hệ thống nhúng': ['ELE1413', 'Đồ án thiết kế hệ thống nhúng', 2, 'Chưa rõ', 'd24-50'],
   'Tiếng Anh (Course 3 Plus)': ['BAS1160', 'Tiếng Anh (Course 3 Plus)', 2, 'MT:BAS1159', 'd24-51'],
   'Kỹ năng đổi mới sáng tạo': ['SKD1111', 'Kỹ năng đổi mới sáng tạo', 1, 'Chưa rõ', 'd24-skd1111'],
-  'Thực tập tốt nghiệp': ['ELE15117', 'Thực tập tốt nghiệp', 6],
-  'Đồ án tốt nghiệp': ['ELE15118', 'Đồ án tốt nghiệp', 6],
 };
 const D24_COMMON = [
   'Giải tích 1',
@@ -482,8 +480,6 @@ const D24_TRACKS = {
     'Thiết kế vi mạch số',
   ],
 };
-// HK9 tham khảo https://sea.ptit.edu.vn/chuong-trinh-cong-nghe-ky-thuat-dien-dien-tu-nam-2023/
-const D24_FINAL = ['Thực tập tốt nghiệp', 'Đồ án tốt nghiệp'];
 const D24_PLAN = {
   'Thiết kế vi mạch': [
     ['Giải tích 1', 'Đại số', 'Tin học cơ sở 1', 'Triết học Mác - Lênin'],
@@ -545,7 +541,6 @@ const D24_PLAN = {
       'Thiết kế vi mạch tương tự',
       'Thực tập chuyên sâu',
     ],
-    D24_FINAL,
   ],
   'Điện tử máy tính': [
     ['Giải tích 1', 'Đại số', 'Tin học cơ sở 1', 'Triết học Mác - Lênin'],
@@ -607,7 +602,6 @@ const D24_PLAN = {
       'Thị giác máy tính',
       'Thiết kế vi mạch số',
     ],
-    D24_FINAL,
   ],
 };
 function curriculumPlan(cohort, major, track) {
@@ -619,8 +613,7 @@ function curriculumPlan(cohort, major, track) {
   } else {
     plan = D24_PLAN[track].map(term => term.map(name => [name, D24_ROWS[name][2], D24_ROWS[name][0]]));
   }
-  // Chỉ bỏ kỳ dành riêng cho tốt nghiệp, giữ thực tập chuyên sâu và đồ án môn học.
-  return plan?.filter(term => !term.every(([name]) => /tốt nghiệp$/i.test(name)));
+  return plan;
 }
 let gradeTab = 'total',
   curriculumCohort = '',
