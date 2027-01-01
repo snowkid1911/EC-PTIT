@@ -1,43 +1,85 @@
-
-// ===== auth.js =====
 const authUser = () => EC_BOOT.user;
-const authStorageKey = (key) => (authUser() ? key + ':' + authUser().id : key);
-function authPage(register = false) {
-  return `<div class="card auth-card stack"><h1>${register ? 'Tạo tài khoản' : 'Đăng nhập'}</h1><p class="muted">Ôn thi EC · Tài khoản trên máy này</p><form id="authForm" class="stack">${register ? '<label>Họ và tên<input name="fullname" autocomplete="name" required maxlength="100"></label>' : ''}<label>Email<input name="email" type="email" autocomplete="email" maxlength="150" required></label><label>Mật khẩu<input name="password" type="password" autocomplete="${register ? 'new-password' : 'current-password'}" required minlength="8" maxlength="128"></label>${register ? '<label>Nhập lại mật khẩu<input name="confirmPassword" type="password" autocomplete="new-password" required minlength="8" maxlength="128"></label>' : ''}<p id="authError" role="alert" class="muted"></p><button class="btn" type="submit">${register ? 'Tạo tài khoản' : 'Đăng nhập'}</button></form><a href="#${register ? 'login' : 'register'}">${register ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Đăng ký'}</a><a href="#home">Tiếp tục với tư cách khách</a><p class="notice small">Dữ liệu học tập được lưu theo tài khoản trên máy chủ. Không sử dụng lại mật khẩu Gmail hoặc PTIT.</p></div>`;
+const authStorageKey = key => authUser() ? key + ':' + authUser().id : key;
+const ecHome = 'https://snowkid1911.github.io/EC-PTIT/';
+let ecClient, ecMessage = '', ecLeaving = false;
+function authPage() {
+  return '<div class="card auth-card stack"><h1>Đăng nhập</h1><p class="muted">Ôn thi EC PTIT</p><button type="button" class="btn" id="ecGoogle">Tiếp tục với Google</button><p id="ecAuthMsg" role="status"></p><a href="#home">Tiếp tục với tư cách khách</a><p class="notice small">Tên và ảnh Google được lưu vào hồ sơ Supabase. Điểm và lịch sử học vẫn lưu riêng trên trình duyệt này.</p></div>';
 }
-function authBind(register) {
-  const f = document.getElementById('authForm');
-  if (!f) return;
-  f.onsubmit = async (e) => {
-    e.preventDefault();
-    const b = f.querySelector('button'),
-      err = document.getElementById('authError');
-    b.disabled = true;
+function authBind() {
+  const b=document.getElementById('ecGoogle'), msg=document.getElementById('ecAuthMsg');
+  if(!b) return;
+  msg.textContent=ecMessage;
+  if(authUser()){b.textContent='Mở hồ sơ'; b.onclick=()=>go('profile');return}
+  b.onclick=async()=>{
+    if(location.origin+location.pathname!==ecHome){location.assign(ecHome+'#login');return}
+    b.disabled=true;
     try {
-      await ecApi(register ? 'register' : 'login', 'POST', Object.fromEntries(new FormData(f)));
-      location.replace(location.pathname + '#profile');
-      location.reload();
-    } catch (ex) {
-      err.textContent = ex.message;
-      b.disabled = false;
-    }
+      const {error}=await ecClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:ecHome,queryParams:{prompt:'select_account'}}});
+      if(error)throw error;
+    } catch {msg.textContent='Không mở được Google. Hãy kiểm tra mạng và tải lại trang.';b.disabled=false}
   };
 }
-async function authLogout() {
-  if (!authUser()) {
-    go('login');
-    return;
-  }
-  try {
-    for (const k of Object.keys(ecQueues)) {
-      await ecFlush(k);
-      if (ecQueues[k].pending || ecQueues[k].busy) throw Error('Dữ liệu đang chờ đồng bộ. Thử lại sau.');
+function ecReturnHome(){
+  ecLeaving=true;
+  history.replaceState(null,'',location.pathname+'#home');
+  location.reload();
+}
+async function authLogout(){
+  if(!authUser())return go('login');
+  ecLeaving=true;
+  try{
+    const {error}=await ecClient.auth.signOut({scope:'local'});
+    if(error)throw error;
+    ecReturnHome();
+  }catch{ecLeaving=false;toast('Chưa đăng xuất được. Kiểm tra mạng rồi thử lại.')}
+}
+function ecStore(key){
+  try{return JSON.parse(localStorage.getItem(authStorageKey(key)))}catch{return null}
+}
+async function ecStartGoogle(){
+  EC_BOOT.local=false;
+  ecSave=(key,value)=>{
+    const k={study:'ptit-study-hub-v1',grades:'ptit-grade-profiles-v1'}[key];
+    if(k && authUser()) localStorage.setItem(authStorageKey(k),JSON.stringify(value));
+  };
+  const params=new URLSearchParams(location.search);
+  const callback=params.has('code')||params.has('error')||location.hash.includes('error_description=');
+  try{
+    ecClient=window.supabase.createClient('https://tziaszqpzeotuhiptfpv.supabase.co','sb_publishable__c3PMk2HntrGjPrOSmCuxQ_ubjljKF0',
+      {auth:{flowType:'pkce',storageKey:'ec-ptit-auth-v1',detectSessionInUrl:false}});
+    if(callback){
+      const code=params.get('code');
+      history.replaceState(null,'',location.pathname+'#login');
+      if(!code)throw Error();
+      const {error}=await ecClient.auth.exchangeCodeForSession(code);
+      if(error)throw error;
     }
-    await ecApi('logout', 'POST', {});
-    location.replace(location.pathname + '#home');
-    location.reload();
-  } catch (e) {
-    toast(e.message);
+    const {data,error}=await ecClient.auth.getSession();
+    if(error)throw error;
+    if(data.session){
+      const {data:{user},error}=await ecClient.auth.getUser();
+      if(error||!user)throw Error();
+      const m=user.user_metadata||{}, photo=String(m.avatar_url||m.picture||'');
+      const u=EC_BOOT.user={id:user.id,email:user.email||'',name:String(m.full_name||m.name||'Sinh viên'),photo:/^https:\/\/lh[0-9]+\.googleusercontent\.com\//.test(photo)?photo:''};
+      EC_BOOT.study=ecStore('ptit-study-hub-v1');
+      EC_BOOT.grades=ecStore('ptit-grade-profiles-v1');
+      if(callback||['#login','#register'].includes(location.hash))history.replaceState(null,'',location.pathname+'#profile');
+      ecClient.from('profiles').upsert({user_id:u.id,display_name:u.name,avatar_url:u.photo||null},{onConflict:'user_id'}).then(({error})=>{
+        if(error)document.getElementById('main').insertAdjacentHTML('afterbegin','<p role="alert">Đã đăng nhập nhưng chưa lưu được hồ sơ. Hãy tải lại trang để thử lại.</p>');
+      });
+    }
+    ecClient.auth.onAuthStateChange((event,session)=>{
+      if(!ecLeaving && ['SIGNED_OUT','SIGNED_IN'].includes(event) && (session?.user.id||null)!==(authUser()?.id||null))ecReturnHome();
+    });
+  }catch{
+    ecMessage='Chưa xác nhận được đăng nhập. Kiểm tra mạng hoặc thử lại với Google.';
+    if(callback)history.replaceState(null,'',location.pathname+'#login');
+  }
+  for(const src of ['js/grade-profile.js','js/app.js']){
+    const ok=await new Promise(resolve=>{
+      const tag=document.createElement('script');tag.src=src;
+      tag.onload=()=>resolve(true);tag.onerror=()=>resolve(false);document.body.append(tag);
+    });
+    if(!ok){document.getElementById('main').textContent='Chưa tải được ứng dụng. Hãy tải lại trang.';break}
   }
 }
-

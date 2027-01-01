@@ -65,6 +65,7 @@ const initials = (n) =>
     .join('')
     .toUpperCase() || 'SV';
 function avatarHTML(p) {
+  if (!p.avatar && authUser()?.photo) return `<img src="${esc(authUser().photo)}" alt="Ảnh Google" referrerpolicy="no-referrer">`;
   return p.avatar && /^data:image\/(png|jpeg|webp);base64,[a-zA-Z0-9+/=]+$/.test(p.avatar)
     ? `<img src="${esc(p.avatar)}" alt="Ảnh đại diện">`
     : esc(initials(p.name));
@@ -76,7 +77,7 @@ function syncHeader() {
   $('#topAvatar').innerHTML = u ? avatarHTML(p) : 'SV';
   $('#accountMenu').innerHTML = u
     ? '<a href="#profile">♙ &nbsp; Thông tin</a><a href="#account">⛨ &nbsp; Tài khoản</a><a href="#report">⚑ &nbsp; Báo lỗi</a><hr><button id="headerSignout" class="signout" data-action="signout">⇥ &nbsp; Đăng xuất</button>'
-    : '<a href="#login">Đăng nhập</a><a href="#register">Tạo tài khoản</a><a href="#report">Báo lỗi</a>';
+    : '<a href="#login">Đăng nhập</a><a href="#report">Báo lỗi</a>';
   $('#themeBtn').innerHTML = ico(db.theme === 'dark' ? 'sun' : 'moon');
   if (!u) $('#topAvatar').innerHTML = ico('user-round');
   $('#accountMenu').innerHTML =
@@ -116,7 +117,7 @@ function accountPage() {
   if (!u) return authPage(false);
   return profileLayout(
     'account',
-    `<div class="profile-panel"><h2>Quản lý tài khoản</h2><div class="profile-form stack"><div class="rowitem"><div><b>Email đăng nhập</b><p>${esc(u.email)}</p></div><span class="tag">Trực tuyến</span></div><div class="rowitem"><div><b>Dữ liệu cá nhân</b><p>Hồ sơ điểm và dữ liệu học tập riêng theo tài khoản trên máy chủ.</p></div>${button('Xuất dữ liệu', 'export-profile', 'secondary')}</div><div class="rowitem"><b>Đăng xuất khỏi tài khoản</b>${button('Đăng xuất', 'signout', 'secondary')}</div><div class="notice">Tài khoản được xác thực qua máy chủ. Chưa hỗ trợ Google OAuth.</div></div></div>`,
+    `<div class="profile-panel"><h2>Quản lý tài khoản</h2><div class="profile-form stack"><div class="rowitem"><div><b>Email đăng nhập</b><p>${esc(u.email)}</p></div><span class="tag">Trực tuyến</span></div><div class="rowitem"><div><b>Dữ liệu cá nhân</b><p>Điểm và tiến độ học được lưu riêng cho tài khoản này trên trình duyệt hiện tại.</p></div>${button('Xuất dữ liệu', 'export-profile', 'secondary')}</div><div class="rowitem"><b>Đăng xuất khỏi tài khoản</b>${button('Đăng xuất', 'signout', 'secondary')}</div><div class="notice">Đăng nhập bằng Google qua Supabase.</div></div></div>`,
   );
 }
 function reportPage() {
