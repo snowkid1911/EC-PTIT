@@ -1,5 +1,6 @@
 const ecAdmin=(()=>{
  let role='',rows=[],ready=false,base=[],tab='overview',selected='',editing='',search='',token=0;
+ let accountPage=0;
  const table='ec_content_v8', owner=()=>role==='super_admin', allowed=()=>owner()||role==='admin';
  const valid=id=>/^[a-zA-Z0-9_.-]{1,120}$/.test(id);
  const mapRows=k=>rows.filter(r=>r.kind===k&&valid(r.id));
@@ -59,7 +60,7 @@ const ecAdmin=(()=>{
  const alertText=msg=>{const el=$('#ecAlert');if(el)el.textContent=msg};
  async function paint(){
   const n=++token,body=$('#ecBody');if(!body)return;
-  const tabs={overview:'Tổng quan',subject:'Môn học',question:'Câu hỏi',link:'Tài liệu',reports:'Báo lỗi',...(owner()?{team:'Phân quyền'}:{})};
+  const tabs={overview:'Tổng quan',accounts:'Tài khoản',subject:'Môn học',question:'Câu hỏi',link:'Tài liệu',reports:'Báo lỗi',...(owner()?{team:'Phân quyền'}:{})};
   $('#ecTabs').innerHTML=Object.entries(tabs).map(([k,v])=>btn(v,'tab',k,k===tab)).join('');
   alertText('');body.textContent='Đang tải…';
   try{
@@ -68,9 +69,20 @@ const ecAdmin=(()=>{
     body.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px">'+
      [['Tài khoản',s.users],['Bài trắc nghiệm',s.exams],['Lượt chạy code',s.runs],['Câu trắc nghiệm',mcq().length]].map(([label,v])=>`<div class="card"><span class="muted">${label}</span><h2>${esc(v)}</h2></div>`).join('')+'</div><p class="notice">Thay đổi nội dung sẽ hiển thị sau khi người học tải lại trang. Chỉ đăng tài liệu được phép chia sẻ công khai.</p>';
    }
+   if(tab==='accounts'){
+    const list=await query(ecClient.rpc('ec_accounts_v1',{page_offset:accountPage*50}));
+    if(n!==token)return;
+    body.innerHTML='<div class="card stack">'+(list.slice(0,50).map(account=>item(
+      account.display_name || account.email || 'Sinh viên',
+      '',
+      [account.email, account.account_role, new Date(account.created_at).toLocaleDateString('vi-VN')].filter(Boolean).join(' · ')
+    )).join('')||'Chưa có tài khoản trên trang này.')+'</div>'+
+    '<div class="actions">'+(accountPage?btn('Trang trước','account-prev'):'')+
+    (list.length>50?btn('Trang sau','account-next'):'')+'</div>';
+   }
    if(tab==='team'&&owner()){
     const team=await query(ecClient.rpc('ec_team_v8'));if(n!==token)return;
-    body.innerHTML=form('invite','<label>Email Google của thành viên<input name="email" type="email" required autocomplete="off"></label><p class="muted">Thành viên cần đăng nhập web ít nhất một lần. Admin có thể chỉnh nội dung và xem báo lỗi.</p>','Cấp quyền Admin')+'<div class="card stack">'+team.map(m=>item(m.member_email,m.member_role==='admin'?btn('Thu hồi','revoke',m.member_email):'Super Admin')).join('')+'</div>';
+    body.innerHTML=form('invite','<label>Email của thành viên<input name="email" type="email" required autocomplete="off"></label><p class="muted">Thành viên cần đăng nhập web ít nhất một lần. Admin có thể chỉnh nội dung và xem báo lỗi.</p>','Cấp quyền Admin')+'<div class="card stack">'+team.map(m=>item(m.member_email,m.member_role==='admin'?btn('Thu hồi','revoke',m.member_email):'Super Admin')).join('')+'</div>';
    }
    if(tab==='reports'){
     const list=await query(ecClient.from('ec_reports_v8').select('id,kind,title,message,created_at,resolved').order('resolved').order('created_at',{ascending:false}).limit(100));if(n!==token)return;
@@ -115,7 +127,11 @@ const ecAdmin=(()=>{
    await query(ecClient.rpc('ec_team_v8',{target_email:email.trim(),give_access:give}));await paint();toast('Đã cập nhật quyền.');
  }
  async function action(act,id){
-   if(act==='tab'){tab=id;editing=search='';return paint()}
+   if(act==='tab'){tab=id;editing=search='';accountPage=0;return paint()}
+   if(act==='account-prev'||act==='account-next'){
+    accountPage=Math.max(0,accountPage+(act==='account-next'?1:-1));
+    return paint();
+   }
    if(act==='edit'||act==='cancel'){editing=id;await paint();$('#ecPanel')?.scrollIntoView();return}
    if(act==='revoke')return team(id,false);
    if(act==='resolve'||act==='open'){

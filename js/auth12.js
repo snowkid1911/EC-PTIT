@@ -2,14 +2,66 @@ const authUser = () => EC_BOOT.user;
 const authStorageKey = key => authUser() ? key + ':' + authUser().id : key;
 const ecHome = location.hostname.endsWith('.pages.dev') ? location.origin + '/' : 'https://snowkid1911.github.io/EC-PTIT/';
 let ecClient, ecMessage = '', ecLeaving = false;
-function authPage() {
-  return '<div class="card auth-card stack"><h1>Đăng nhập</h1><p class="muted">Ôn thi EC PTIT</p><button type="button" class="btn" id="ecGoogle">Tiếp tục với Google</button><p id="ecAuthMsg" role="status"></p><a href="#home">Tiếp tục với tư cách khách</a></div>';
+function authPage(register = false) {
+  if (authUser()) return '<div class="card auth-card stack"><h1>Đã đăng nhập</h1><a class="btn" href="#profile">Mở hồ sơ</a></div>';
+  return `<div class="card auth-card stack">
+    <h1>${register ? 'Đăng ký' : 'Đăng nhập'}</h1>
+    <form id="ecEmailAuth" method="post" class="stack">
+      ${register ? '<label>Tên hiển thị<input name="displayName" autocomplete="name" maxlength="80" required></label>' : ''}
+      <label>Email<input name="email" type="email" autocomplete="username" required></label>
+      <label>Mật khẩu<input name="password" type="password" autocomplete="${register ? 'new-password' : 'current-password'}" ${register ? 'minlength="8"' : ''} required></label>
+      <button class="btn" type="submit">${register ? 'Tạo tài khoản' : 'Đăng nhập'}</button>
+    </form>
+    <p id="ecAuthMsg" role="status"></p>
+    <a href="${register ? '#login' : '#register'}">${register ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Đăng ký'}</a>
+    <button type="button" class="btn secondary" id="ecGoogle">Tiếp tục với Google</button>
+    <a href="#home">Tiếp tục với tư cách khách</a>
+  </div>`;
 }
-function authBind() {
+function authBind(register = false) {
   const b=document.getElementById('ecGoogle'), msg=document.getElementById('ecAuthMsg');
   if(!b) return;
   msg.textContent=ecMessage;
-  if(authUser()){b.textContent='Mở hồ sơ'; b.onclick=()=>go('profile');return}
+  const form = document.getElementById('ecEmailAuth');
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const submit = form.querySelector('button[type="submit"]');
+    if (submit.disabled) return;
+    const fields = new FormData(form);
+    const email = String(fields.get('email')).trim();
+    const password = String(fields.get('password'));
+    const displayName = String(fields.get('displayName') || '').trim();
+    if (register && !displayName) {
+      msg.textContent = 'Nhập tên hiển thị để tạo tài khoản.';
+      return;
+    }
+    submit.disabled = b.disabled = true;
+    msg.textContent = 'Đang xử lý…';
+    try {
+      const {data, error} = register
+        ? await ecClient.auth.signUp({email, password, options: {data: {full_name: displayName}, emailRedirectTo: ecHome}})
+        : await ecClient.auth.signInWithPassword({email, password});
+      if (error) {
+        msg.textContent = ({
+          invalid_credentials: 'Email hoặc mật khẩu chưa đúng.',
+          email_not_confirmed: 'Hãy xác nhận địa chỉ email trước khi đăng nhập.',
+          weak_password: 'Mật khẩu chưa đáp ứng yêu cầu bảo mật.',
+          over_email_send_rate_limit: 'Bạn đã yêu cầu quá nhiều email. Hãy thử lại sau.'
+        })[error.code] || (register ? 'Chưa tạo được tài khoản. Hãy kiểm tra thông tin và thử lại.' : 'Chưa đăng nhập được. Hãy thử lại.');
+        return;
+      }
+      if (data.session) {
+        if (!ecLeaving) ecReturnHome();
+      } else if (register) {
+        form.reset();
+        msg.textContent = 'Hãy kiểm tra hộp thư để xác nhận tài khoản, rồi quay lại đăng nhập.';
+      }
+    } catch {
+      msg.textContent = 'Không kết nối được. Hãy tải lại trang và thử lại.';
+    } finally {
+      submit.disabled = b.disabled = false;
+    }
+  };
   b.onclick=async()=>{
     if(location.origin+location.pathname!==ecHome){location.assign(ecHome+'#login');return}
     b.disabled=true;
@@ -77,7 +129,7 @@ async function ecStartGoogle(){
       if(!ecLeaving && ['SIGNED_OUT','SIGNED_IN'].includes(event) && (session?.user.id||null)!==(authUser()?.id||null))ecReturnHome();
     });
   }catch{
-    ecMessage='Chưa xác nhận được đăng nhập. Kiểm tra mạng hoặc thử lại với Google.';
+    ecMessage='Chưa xác nhận được đăng nhập. Kiểm tra mạng rồi thử lại.';
     if(callback)history.replaceState(null,'',location.pathname+'#login');
   }
   await (loadingAdmin||ecAdmin.load());
