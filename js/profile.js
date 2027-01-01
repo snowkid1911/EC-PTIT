@@ -613,7 +613,7 @@ function curriculumPlan(cohort, major, track) {
   } else {
     plan = D24_PLAN[track].map(term => term.map(name => [name, D24_ROWS[name][2], D24_ROWS[name][0]]));
   }
-  return plan;
+  return plan?.map(term => term.filter(([name]) => !/^Tiếng Anh\s*\(?Course\s+[23]\)?(?:\s*\*|\s*\(\*\))?$/i.test(name.trim())));
 }
 let gradeTab = 'total',
   curriculumCohort = '',

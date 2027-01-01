@@ -141,6 +141,16 @@ const COURSE_DRIVE_LINKS = {
 };
 
 // V19: D25/D26 electronics curricula.
+EXTRA_PLANS.semiconductor[3] = [
+  ["Lý thuyết trường điện từ và siêu cao tần",3,"ELE1320"],
+  ["Kinh tế chính trị Mác - Lênin",2,"BAS1151"],
+  ["Điện tử số",3,"ELE1309"],
+  ["Xử lý tín hiệu số",3,"ELE13101"],
+  ["Vật liệu và công nghệ bán dẫn",3,"ELE13139"],
+  ["Kỹ năng làm việc nhóm",1,"SKD1102"],
+  ["Tiếng Nhật",2,"BAS1182"],
+];
+
 // Cập nhật học kỳ 8 sau khi đăng ký danh mục để giữ ID các môn đã lưu.
 EXTRA_PLANS['Điều khiển và tự động hóa'][7] = [
   ["Lập trình điều khiển với Python", 2, "ELE1468"],
