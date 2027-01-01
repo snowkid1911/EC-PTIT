@@ -59,7 +59,7 @@ for(const key of ["uav","telecom"]) for(const [name] of EXTRA_PLANS[key].flat().
 // Mã học phần từ dữ liệu cung cấp; giữ INT13185 của D24.
 const COURSE_CODES = {
   "Mạch điện": "ELE1342",
-  "Nhập môn điều khiển và tự động hóa": "ELE1340",
+  "Nhập môn điều khiển và TĐH": "ELE1340",
   "Kỹ thuật điện tử": "ELE1343",
   "Ngôn ngữ lập trình C++": "INT1339",
   "Phần mềm mô phỏng": "ELE1341",
@@ -79,6 +79,7 @@ function courseCode(name) { return COURSE_CODES_CASE[String(name ?? "").toLowerC
 function applyCourseCodes(subjects) { for (const sub of subjects) { const code = courseCode(sub.name); if (code) sub.code = code; } }
 // Add shared links here, keyed by exact course name.
 const COURSE_DRIVE_LINKS = {
+  "Nhập môn điều khiển và TĐH": "https://drive.google.com/drive/u/0/folders/1PGSYaBpIettYPjR8-lFDqTEJrN3S4bmB",
   "Mạch điện": "https://drive.google.com/drive/u/0/folders/1nR8BZGUR7j7TBApXr0iiBCvZJJIJkUNr",
   "Nhập môn điều khiển và tự động hóa": "https://drive.google.com/drive/u/0/folders/1PGSYaBpIettYPjR8-lFDqTEJrN3S4bmB",
   "Kỹ thuật điện tử": "https://drive.google.com/drive/u/0/folders/17v1jmbdTrXEfV8JGg52MHZfLO6An0URB",
