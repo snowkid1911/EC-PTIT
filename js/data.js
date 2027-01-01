@@ -80,6 +80,9 @@ function courseCode(name) { return COURSE_CODES_CASE[String(name ?? "").toLowerC
 function applyCourseCodes(subjects) { for (const sub of subjects) { const code = courseCode(sub.name); if (code) sub.code = code; } }
 // Add shared links here, keyed by exact course name.
 const COURSE_DRIVE_LINKS = {
+  "Kỹ năng làm việc nhóm": "https://drive.google.com/drive/u/0/folders/1GBk-7BXiQ7dl1STdjbBwYUQFljl-SC8g",
+  "Cơ sở lập trình": "https://drive.google.com/drive/u/0/folders/1SxNcskCPGB-WM-dlP44n41E8cIyXNDX4",
+  "Kỹ năng thuyết trình": "https://drive.google.com/drive/u/0/folders/1mm5du9lSFCdTA1BzXi6RUM94yDdU7sUe",
   "Nhập môn điều khiển và TĐH": "https://drive.google.com/drive/u/0/folders/1PGSYaBpIettYPjR8-lFDqTEJrN3S4bmB",
   "Mạch điện": "https://drive.google.com/drive/u/0/folders/1nR8BZGUR7j7TBApXr0iiBCvZJJIJkUNr",
   "Nhập môn điều khiển và tự động hóa": "https://drive.google.com/drive/u/0/folders/1PGSYaBpIettYPjR8-lFDqTEJrN3S4bmB",
