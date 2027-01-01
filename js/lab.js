@@ -335,6 +335,7 @@ function execute(kind) {
     db.codeDraft[keyForDraft()] = src;
     persist();
   }
+  const runLang=lang, recordRun=!refView;
   const fail = (msg) => {
     kill();
     st.textContent = 'Lỗi';
@@ -365,6 +366,7 @@ function execute(kind) {
       if (r.err) {
         st.textContent = 'Lỗi';
         st.className = 'failed';
+        if(recordRun)ecSync.log(t,runLang,src,'Lỗi chạy hoặc biên dịch',false);
         out.textContent = r.err;
         return;
       }
@@ -383,6 +385,7 @@ function execute(kind) {
         ' ms · Chạy ' +
         r.ms +
         ' ms';
+      if(recordRun)ecSync.log(t,runLang,src,st.textContent,isSample && ok && !localMock);
       if (isSample && !refView) {
         if (ok) {
           if (localMock) {

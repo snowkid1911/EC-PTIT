@@ -3,7 +3,7 @@ const authStorageKey = key => authUser() ? key + ':' + authUser().id : key;
 const ecHome = 'https://snowkid1911.github.io/EC-PTIT/';
 let ecClient, ecMessage = '', ecLeaving = false;
 function authPage() {
-  return '<div class="card auth-card stack"><h1>Đăng nhập</h1><p class="muted">Ôn thi EC PTIT</p><button type="button" class="btn" id="ecGoogle">Tiếp tục với Google</button><p id="ecAuthMsg" role="status"></p><a href="#home">Tiếp tục với tư cách khách</a><p class="notice small">Tên và ảnh Google được lưu vào hồ sơ Supabase. Điểm và lịch sử học vẫn lưu riêng trên trình duyệt này.</p></div>';
+  return '<div class="card auth-card stack"><h1>Đăng nhập</h1><p class="muted">Ôn thi EC PTIT</p><button type="button" class="btn" id="ecGoogle">Tiếp tục với Google</button><p id="ecAuthMsg" role="status"></p><a href="#home">Tiếp tục với tư cách khách</a><p class="notice small">Tên và ảnh Google được lưu vào hồ sơ Supabase. Kết quả ôn tập, câu đã lưu, câu sai và mã C/C++ bạn chạy được đồng bộ theo tài khoản.</p></div>';
 }
 function authBind() {
   const b=document.getElementById('ecGoogle'), msg=document.getElementById('ecAuthMsg');
@@ -26,6 +26,7 @@ function ecReturnHome(){
 }
 async function authLogout(){
   if(!authUser())return go('login');
+  if(!await ecSync.push() && !confirm("Còn dữ liệu chưa gửi. Vẫn đăng xuất và lưu tạm trên máy này?"))return;
   ecLeaving=true;
   try{
     const {error}=await ecClient.auth.signOut({scope:'local'});
@@ -40,6 +41,7 @@ async function ecStartGoogle(){
   EC_BOOT.local=false;
   ecSave=(key,value)=>{
     const k={study:'ptit-study-hub-v1',grades:'ptit-grade-profiles-v1'}[key];
+    if(key==="study" && authUser())return ecSync.save(value);
     if(k && authUser()) localStorage.setItem(authStorageKey(k),JSON.stringify(value));
   };
   const params=new URLSearchParams(location.search);
@@ -62,6 +64,7 @@ async function ecStartGoogle(){
       const m=user.user_metadata||{}, photo=String(m.avatar_url||m.picture||'');
       const u=EC_BOOT.user={id:user.id,email:user.email||'',name:String(m.full_name||m.name||'Sinh viên'),photo:/^https:\/\/lh[0-9]+\.googleusercontent\.com\//.test(photo)?photo:''};
       EC_BOOT.study=ecStore('ptit-study-hub-v1');
+      await ecSync.start();
       EC_BOOT.grades=ecStore('ptit-grade-profiles-v1');
       if(callback||['#login','#register'].includes(location.hash))history.replaceState(null,'',location.pathname+'#profile');
       ecClient.from('profiles').upsert({user_id:u.id,display_name:u.name,avatar_url:u.photo||null},{onConflict:'user_id'}).then(({error})=>{
@@ -75,7 +78,7 @@ async function ecStartGoogle(){
     ecMessage='Chưa xác nhận được đăng nhập. Kiểm tra mạng hoặc thử lại với Google.';
     if(callback)history.replaceState(null,'',location.pathname+'#login');
   }
-  for(const src of ['js/grade-profile.js','js/app.js']){
+  for(const src of ['js/grade-profile.js','js/app.js?v=7']){
     const ok=await new Promise(resolve=>{
       const tag=document.createElement('script');tag.src=src;
       tag.onload=()=>resolve(true);tag.onerror=()=>resolve(false);document.body.append(tag);

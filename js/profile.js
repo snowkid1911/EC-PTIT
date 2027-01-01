@@ -81,7 +81,7 @@ function syncHeader() {
   $('#themeBtn').innerHTML = ico(db.theme === 'dark' ? 'sun' : 'moon');
   if (!u) $('#topAvatar').innerHTML = ico('user-round');
   $('#accountMenu').innerHTML =
-    (EC_BOOT.local ? '<a href="#report">Báo lỗi</a>' : $('#accountMenu').innerHTML) +
+    ecSync.menu() + (EC_BOOT.local ? '<a href="#report">Báo lỗi</a>' : $('#accountMenu').innerHTML) +
     '<a href="#saved">Câu đã lưu</a><a href="#wrong">Ôn câu sai</a><a href="#history">Lịch sử làm bài</a><button data-ec="backup">Xuất bản sao</button><button data-ec="restore">Khôi phục dữ liệu</button>';
   $('#notifications').innerHTML = '<h3>Thông báo</h3><p class="muted small">Chưa có thông báo mới.</p>';
 }
@@ -117,7 +117,7 @@ function accountPage() {
   if (!u) return authPage(false);
   return profileLayout(
     'account',
-    `<div class="profile-panel"><h2>Quản lý tài khoản</h2><div class="profile-form stack"><div class="rowitem"><div><b>Email đăng nhập</b><p>${esc(u.email)}</p></div><span class="tag">Trực tuyến</span></div><div class="rowitem"><div><b>Dữ liệu cá nhân</b><p>Điểm và tiến độ học được lưu riêng cho tài khoản này trên trình duyệt hiện tại.</p></div>${button('Xuất dữ liệu', 'export-profile', 'secondary')}</div><div class="rowitem"><b>Đăng xuất khỏi tài khoản</b>${button('Đăng xuất', 'signout', 'secondary')}</div><div class="notice">Đăng nhập bằng Google qua Supabase.</div></div></div>`,
+    `<div class="profile-panel"><h2>Quản lý tài khoản</h2><div class="profile-form stack"><div class="rowitem"><div><b>Email đăng nhập</b><p>${esc(u.email)}</p></div><span class="tag">Trực tuyến</span></div><div class="rowitem"><div><b>Dữ liệu cá nhân</b><p>Kết quả bài đã nộp, câu đã lưu, câu sai và lịch sử chạy C/C++ được đồng bộ. Bản nháp, bài đang làm và bảng điểm GPA lưu trên máy này.</p></div>${button('Xuất dữ liệu', 'export-profile', 'secondary')}</div><div class="rowitem"><b>Đăng xuất khỏi tài khoản</b>${button('Đăng xuất', 'signout', 'secondary')}</div><div class="notice">Đăng nhập bằng Google qua Supabase.</div></div></div>`,
   );
 }
 function reportPage() {

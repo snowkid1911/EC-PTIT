@@ -343,6 +343,7 @@ function historyPage() {
       'Theo dõi kết quả và xem lại đáp án.',
       db.history.length ? button('Xóa lịch sử', 'clear-history', 'danger compact') : '',
     ) +
+    ecSync.historyHTML() +
     (db.history.length
       ? historyTable(db.history)
       : empty('Chưa có bài làm', 'Hãy hoàn thành bài luyện tập đầu tiên.', routeLink('Ôn tập', 'subjects')))
@@ -829,7 +830,7 @@ function act(action) {
       break;
     }
     case 'clear-history':
-      if (confirm('Xóa toàn bộ lịch sử làm bài?')) {
+      if (confirm('Xóa lịch sử trắc nghiệm đang hiển thị trên mọi thiết bị của tài khoản này?')) {
         db.history = [];
         persist();
         render();
