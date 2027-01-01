@@ -652,8 +652,8 @@ function electiveGroupHTML(name, tc, options, key, mismatch) {
     return {n, credits, code, url, i, available: validDriveLink(url)};
   });
   const available = entries.filter(x=>x.available).length;
-  if (!entries.length) return `<tr class="elective-table-row"><td colspan="4"><div class="elective-empty-group"><div><span class="elective-kicker">TỰ CHỌN</span><h3>${esc(name)}</h3><p>Chưa có danh sách môn lựa chọn cho nhóm này.</p></div><span class="elective-credit">${tc ?? '—'} TC nhóm</span></div></td></tr>`;
-  return `<tr class="elective-table-row"><td colspan="4"><details class="elective-group" data-elective-key="${esc(key)}"><summary><div class="elective-group-main"><span class="elective-kicker">TỰ CHỌN</span><h3>${esc(name)}</h3><span class="elective-group-meta">${entries.length} môn lựa chọn · ${available} có tài liệu</span></div><div class="elective-summary-side"><span class="elective-credit">${tc ?? '—'} TC nhóm</span><span class="elective-selected-count">${selection.length} đã đánh dấu</span><span class="elective-chevron" aria-hidden="true">⌄</span></div></summary><div class="elective-content"><div class="elective-controls"><input type="search" placeholder="Tìm tên môn hoặc mã học phần…" aria-label="Tìm môn tự chọn" oninput="electiveFilter(this)"><select aria-label="Lọc môn tự chọn" onchange="electiveFilter(this)"><option value="all">Tất cả môn</option><option value="drive">Có tài liệu</option><option value="selected">Đã đánh dấu</option><option value="missing">Chưa có tài liệu</option></select></div><p class="elective-hint">Đánh dấu các môn bạn quan tâm để dễ so sánh. Danh sách lưu trên trình duyệt, không phải đăng ký học phần.</p>${mismatch ? '<p class="elective-warning">Tín chỉ nhóm và từng môn chưa thống nhất theo dữ liệu gốc; cần đối chiếu chương trình đào tạo.</p>' : ''}<div class="elective-grid">${entries.map(({n,credits,code,url,i,available})=>`<article class="elective-course${selection.includes(n) ? ' is-selected' : ''}" data-search="${esc(normEC(n+' '+code))}" data-available="${available?'1':'0'}"><div class="elective-course-top"><span class="elective-code">${esc(code || 'Chưa có mã')}</span><span class="elective-credit">${credits ?? '—'} TC</span></div><h4>${esc(n)}</h4><div class="elective-course-footer"><span class="elective-resource ${available?'has-drive':''}">${available?'● Có tài liệu':'○ Chưa có tài liệu'}</span>${available?`<a class="elective-drive" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Mở Drive ↗</a>`:''}</div><label class="elective-choice"><input type="checkbox" value="${esc(n)}" ${selection.includes(n)?'checked':''} onchange="electiveChoose(this)"><span>Đánh dấu quan tâm</span></label></article>`).join('')}</div><p class="elective-no-results" hidden>Không tìm thấy môn phù hợp với bộ lọc.</p></div></details></td></tr>`;
+  if (!entries.length) return `<tr class="elective-table-row"><td colspan="5"><div class="elective-empty-group"><div><span class="elective-kicker">TỰ CHỌN</span><h3>${esc(name)}</h3><p>Chưa có danh sách môn lựa chọn cho nhóm này.</p></div><span class="elective-credit">${tc ?? '—'} TC nhóm</span></div></td></tr>`;
+  return `<tr class="elective-table-row"><td colspan="5"><details class="elective-group" data-elective-key="${esc(key)}"><summary><div class="elective-group-main"><span class="elective-kicker">TỰ CHỌN</span><h3>${esc(name)}</h3><span class="elective-group-meta">${entries.length} môn lựa chọn · ${available} có tài liệu</span></div><div class="elective-summary-side"><span class="elective-credit">${tc ?? '—'} TC nhóm</span><span class="elective-selected-count">${selection.length} đã đánh dấu</span><span class="elective-chevron" aria-hidden="true">⌄</span></div></summary><div class="elective-content"><div class="elective-controls"><input type="search" placeholder="Tìm tên môn hoặc mã học phần…" aria-label="Tìm môn tự chọn" oninput="electiveFilter(this)"><select aria-label="Lọc môn tự chọn" onchange="electiveFilter(this)"><option value="all">Tất cả môn</option><option value="drive">Có tài liệu</option><option value="selected">Đã đánh dấu</option><option value="missing">Chưa có tài liệu</option></select></div><p class="elective-hint">Đánh dấu các môn bạn quan tâm để dễ so sánh. Danh sách lưu trên trình duyệt, không phải đăng ký học phần.</p>${mismatch ? '<p class="elective-warning">Tín chỉ nhóm và từng môn chưa thống nhất theo dữ liệu gốc; cần đối chiếu chương trình đào tạo.</p>' : ''}<div class="elective-grid">${entries.map(({n,credits,code,url,i,available})=>`<article class="elective-course${selection.includes(n) ? ' is-selected' : ''}" data-search="${esc(normEC(n+' '+code))}" data-available="${available?'1':'0'}"><div class="elective-course-top"><span class="elective-code">${esc(code || 'Chưa có mã')}</span><span class="elective-credit">${credits ?? '—'} TC</span></div><h4>${esc(n)}</h4><div class="elective-course-footer"><span class="elective-resource ${available?'has-drive':''}">${available?'● Có tài liệu':'○ Chưa có tài liệu'}</span>${available?`<a class="elective-drive" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Mở Drive ↗</a>`:''}</div><label class="elective-choice"><input type="checkbox" value="${esc(n)}" ${selection.includes(n)?'checked':''} onchange="electiveChoose(this)"><span>Đánh dấu quan tâm</span></label></article>`).join('')}</div><p class="elective-no-results" hidden>Không tìm thấy môn phù hợp với bộ lọc.</p></div></details></td></tr>`;
 }
 function electiveFilter(control) {
   const group = control.closest('.elective-group');
@@ -692,7 +692,7 @@ function curriculumPage() {
   const all = plan.flat();
   const link = (n, id) => driveCourseCell(n, id);
   const table = (ns, semester) =>
-    `<div class="curriculum-scroll elective-curriculum-scroll"><table class="curriculum-table elective-curriculum-table"><thead><tr>${['Mã MH', 'Tên học phần', 'Số TC', 'Tài liệu Google Drive'].map((x) => `<th>${x}</th>`).join('')}</tr></thead><tbody>${ns
+    `<div class="curriculum-scroll elective-curriculum-scroll"><table class="curriculum-table elective-curriculum-table"><thead><tr>${['Mã MH', 'Tên học phần', 'Số TC', 'Tài liệu Google Drive', 'Azota'].map((x) => `<th>${x}</th>`).join('')}</tr></thead><tbody>${ns
       .map(([n, tc, code], rowIndex) => {
         const r = m === 'electronics' ? D24_ROWS[n] : null;
         const isElective = /^(Học phần tự chọn|Tự chọn)\s*\d+/i.test(n);
@@ -702,7 +702,7 @@ function curriculumPage() {
           const savedIndex = m === 'telecom' && semester === 8 ? rowIndex + 1 : rowIndex;
           return electiveGroupHTML(n, tc, options, JSON.stringify([c,m,track,semester,savedIndex,n]), options.some(([, credits]) => credits > tc));
         }
-        return `<tr class="regular-course-row"><td><code>${esc(code || courseCode(n) || r?.[0] || '—')}</code></td><td><b>${esc(n)}</b></td><td>${tc ?? '—'}</td><td>${link(n, r?.[4])}</td></tr>`;
+        return `<tr class="regular-course-row"><td><code>${esc(code || courseCode(n) || r?.[0] || '—')}</code></td><td><b>${esc(n)}</b></td><td>${tc ?? '—'}</td><td>${link(n, r?.[4])}</td><td>${azotaCourseCell(n)}</td></tr>`;
       })
       .join('')}</tbody></table></div>`;
   return `<div class="card curriculum-filters"><label>Chọn khóa<select onchange="curriculumCohort=this.value;curriculumTrack='';if(!programsFor(this.value).some(x=>x.id===curriculumMajor))curriculumMajor='';render()">${[26, 25, 24].map((n) => `<option value="D${n}" ${c === 'D' + n ? 'selected' : ''}>Khóa D${n} (Tuyển sinh 20${n})</option>`).join('')}</select></label><label>Chọn ngành<select onchange="curriculumMajor=this.value;curriculumTrack='';render()">${available.map((x) => `<option value="${x.id}" ${m === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>${tracks.length ? `<label>Chuyên ngành<select onchange="curriculumTrack=this.value;render()">${tracks.map((t) => `<option ${track === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>` : ''}</div><h2>${esc(prog.name)}</h2><p class="muted">${c} · ${esc(track || 'Đại trà')} · ${all.length} học phần</p>${Array.from(
@@ -768,6 +768,18 @@ function validDriveLink(v) {
     return false;
   }
 }
+function azotaCourseCell(name) {
+  if (!Object.hasOwn(COURSE_AZOTA_LINKS, name)) return '—';
+  try {
+    const url = new URL(COURSE_AZOTA_LINKS[name]);
+    if (url.protocol === 'https:' && !url.username && !url.password &&
+        (url.hostname === 'azota.vn' || url.hostname.endsWith('.azota.vn'))) {
+      return `<a class="link" href="${esc(url.href)}" target="_blank" rel="noopener noreferrer">Làm đề Azota ↗</a>`;
+    }
+  } catch {}
+  return '<span class="muted small">Chưa có đề</span>';
+}
+
 function driveCourseCell(n, id) {
   const k = driveKey(n, id),
     v = COURSE_DRIVE_LINKS[k] ?? COURSE_DRIVE_LINKS[n] ?? '';
