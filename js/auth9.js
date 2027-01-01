@@ -1,6 +1,6 @@
 const authUser = () => EC_BOOT.user;
 const authStorageKey = key => authUser() ? key + ':' + authUser().id : key;
-const ecHome = 'https://snowkid1911.github.io/EC-PTIT/';
+const ecHome = location.hostname.endsWith('.pages.dev') ? location.origin + '/' : 'https://snowkid1911.github.io/EC-PTIT/';
 let ecClient, ecMessage = '', ecLeaving = false;
 function authPage() {
   return '<div class="card auth-card stack"><h1>Đăng nhập</h1><p class="muted">Ôn thi EC PTIT</p><button type="button" class="btn" id="ecGoogle">Tiếp tục với Google</button><p id="ecAuthMsg" role="status"></p><a href="#home">Tiếp tục với tư cách khách</a><p class="notice small">Tên và ảnh Google được lưu vào hồ sơ Supabase. Kết quả ôn tập, câu đã lưu, câu sai và mã C/C++ bạn chạy được đồng bộ theo tài khoản.</p></div>';
