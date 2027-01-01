@@ -141,6 +141,17 @@ const COURSE_DRIVE_LINKS = {
 };
 
 // V19: D25/D26 electronics curricula.
+// Cập nhật học kỳ 8 sau khi đăng ký danh mục để giữ ID các môn đã lưu.
+EXTRA_PLANS['Điều khiển và tự động hóa'][7] = [
+  ["Lập trình điều khiển với Python", 2, "ELE1468"],
+  ["Hệ thống điều khiển số cho máy điện",2,"ELE1451"],
+  ["Thực hành chuyên sâu (ĐK&TĐH)",3,"ELE1483"],
+  ["Đồ án tự động hóa",2,"ELE1471"],
+  ["Chuyên đề tự động hóa",2,"ELE1474"],
+  ["Hệ thống giám sát điều khiển và thu thập dữ liệu",3,"ELE14122"],
+  ["Hệ thống điều khiển phân tán",3,"ELE14124"],
+];
+
 // Danh sách tự chọn theo các trang đào tạo PTIT trong PROGRAMS.
 // Viễn thông: Mạng và dịch vụ Internet, QĐ 949/QĐ-HV, trang 11.
 const telecomNetwork = ['SDN & NFV', 'Công nghệ vô tuyến thế hệ mới', 'Hệ thống nhúng IoT',
