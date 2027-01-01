@@ -81,7 +81,7 @@ function syncHeader() {
   $('#themeBtn').innerHTML = ico(db.theme === 'dark' ? 'sun' : 'moon');
   if (!u) $('#topAvatar').innerHTML = ico('user-round');
   $('#accountMenu').innerHTML =
-    ecSync.menu() + (EC_BOOT.local ? '<a href="#report">Báo lỗi</a>' : $('#accountMenu').innerHTML) +
+    ecAdmin.menu() + ecSync.menu() + (EC_BOOT.local ? '<a href="#report">Báo lỗi</a>' : $('#accountMenu').innerHTML) +
     '<a href="#saved">Câu đã lưu</a><a href="#wrong">Ôn câu sai</a><a href="#history">Lịch sử làm bài</a><button data-ec="backup">Xuất bản sao</button><button data-ec="restore">Khôi phục dữ liệu</button>';
   $('#notifications').innerHTML = '<h3>Thông báo</h3><p class="muted small">Chưa có thông báo mới.</p>';
 }
@@ -123,7 +123,7 @@ function accountPage() {
 function reportPage() {
   return profileLayout(
     'report',
-    `<div class="profile-panel"><h2>Gửi báo lỗi</h2><form id="reportForm" class="profile-form stack"><label class="fieldlabel">Loại vấn đề<select name="kind"><option>Lỗi câu hỏi / đáp án</option><option>Lỗi giao diện</option><option>Lỗi chức năng</option><option>Góp ý tính năng</option></select></label><label class="fieldlabel">Tiêu đề<input type="text" name="title" required maxlength="150" placeholder="Mô tả ngắn vấn đề"></label><label class="fieldlabel">Nội dung<textarea name="message" required maxlength="3000" placeholder="Mô tả lỗi và cách tái hiện..."></textarea></label><div class="between"><p class="small muted">Báo lỗi lưu tại máy, chưa gửi đến máy chủ.</p><button class="btn" type="submit">Lưu báo lỗi</button></div></form></div><div class="sectionhead"><h2>Báo lỗi đã lưu</h2>${db.reports?.length ? button('Tải báo lỗi', 'export-reports', 'secondary') : ''}</div>${(db.reports || []).map((r) => `<div class="card stack" style="margin-bottom:10px"><div class="between"><b>${esc(r.title)}</b><span class="tag">Lưu cục bộ</span></div><p class="small muted">${esc(r.kind)} · ${fmtDate(r.at)}</p><p style="white-space:pre-wrap">${esc(r.message)}</p></div>`).join('') || empty('Chưa có báo lỗi', 'Báo lỗi của bạn sẽ hiển thị tại đây.')}`,
+    `<div class="profile-panel"><h2>Gửi báo lỗi</h2><form id="reportForm" class="profile-form stack"><label class="fieldlabel">Loại vấn đề<select name="kind"><option>Lỗi câu hỏi / đáp án</option><option>Lỗi giao diện</option><option>Lỗi chức năng</option><option>Góp ý tính năng</option></select></label><label class="fieldlabel">Tiêu đề<input type="text" name="title" required maxlength="150" placeholder="Mô tả ngắn vấn đề"></label><label class="fieldlabel">Nội dung<textarea name="message" required maxlength="3000" placeholder="Mô tả lỗi và cách tái hiện..."></textarea></label><div class="between"><p class="small muted">${authUser()?'Gửi tới quản trị viên EC PTIT. Không nhập mật khẩu.':'Đăng nhập để gửi cho quản trị viên.'}</p><button class="btn" type="submit">${authUser()?'Gửi báo lỗi':'Lưu trên máy'}</button></div></form></div><div class="sectionhead"><h2>Báo lỗi đã lưu</h2>${db.reports?.length ? button('Tải báo lỗi', 'export-reports', 'secondary') : ''}</div>${(db.reports || []).map((r) => `<div class="card stack" style="margin-bottom:10px"><div class="between"><b>${esc(r.title)}</b><span class="tag">Lưu cục bộ</span></div><p class="small muted">${esc(r.kind)} · ${fmtDate(r.at)}</p><p style="white-space:pre-wrap">${esc(r.message)}</p></div>`).join('') || empty('Chưa có báo lỗi', 'Báo lỗi lưu trên máy sẽ hiển thị tại đây.')}`,
   );
 }
 function originalGradesPage() {
@@ -146,7 +146,7 @@ function originalGradesPage() {
 }
 function resourcesPage() {
   return (
-    pagehead('Tài liệu học tập', 'Lưu liên kết tài liệu học tập.') +
+    pagehead('Tài liệu học tập', 'Lưu liên kết tài liệu học tập.') + ecAdmin.links() +
     `<div class="sectionhead"><h2>Tài liệu của tôi</h2></div><form id="resourceForm" class="card stack"><div class="grade-row"><label>Tên tài liệu<input name="name" type="text" maxlength="160" required></label><label>Liên kết (HTTP/HTTPS)<input name="url" type="url" required></label></div><button class="btn">Lưu tài liệu</button>${(db.resources || []).map((r, i) => `<div class="rowitem"><a class="link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.name)} ↗</a>${button('Xóa', 'remove-resource:' + i, 'secondary compact')}</div>`).join('')}</form>`
   );
 }
@@ -220,10 +220,15 @@ function bindExtra(route) {
     };
   }
   if (route === 'report')
-    $('#reportForm').onsubmit = (e) => {
+    $('#reportForm').onsubmit = async (e) => {
       e.preventDefault();
       let d = Object.fromEntries(new FormData(e.target));
       if (!d.title.trim() || !d.message.trim()) return;
+      if(authUser()){
+        const b=e.target.querySelector('button');b.disabled=true;
+        try{await ecAdmin.send(d);render();toast('Đã gửi tới quản trị viên.')}catch{b.disabled=false;toast('Chưa gửi được. Vui lòng thử lại.')}
+        return;
+      }
       db.reports = [{ ...d, at: Date.now() }, ...(db.reports || [])];
       persist();
       render();

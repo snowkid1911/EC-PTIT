@@ -50,6 +50,7 @@ try {
   }
 }
 applyCourseCodes(db.subjects);
+ecAdmin.apply();
 const STATIC_QUESTION_IDS = new Set(EC_BOOT.questions.map((q) => q.id));
 let session = db.session || null,
   result = null,
@@ -59,6 +60,7 @@ let session = db.session || null,
   runToken = 0,
   toastTimeout;
 const titles = {
+  admin:'Quản trị',
   history: 'Lịch sử',
   lab: 'Luyện lập trình',
   mock: 'Thi thử DSA',
@@ -94,7 +96,7 @@ const idgen = () =>
 function persist() {
   db.session = session;
   try {
-    const state = { ...db, questions: db.questions.filter((q) => !STATIC_QUESTION_IDS.has(q.id)) };
+    const state = { ...db, subjects:ecAdmin.localSubjects(), questions: db.questions.filter((q) => !STATIC_QUESTION_IDS.has(q.id) && !ecAdmin.remote(q.id)) };
     if (authUser()) ecSave('study', state);
     else localStorage.setItem(KEY, JSON.stringify(state));
   } catch {
@@ -620,6 +622,7 @@ function render() {
     );
   $('#sidebar').classList.remove('open');
   let html = {
+    admin:()=>ecAdmin.page(),
     login: () => authPage(false),
     register: () => authPage(true),
     home: () => home(),
@@ -645,6 +648,7 @@ function render() {
     search: () => searchPage(),
   }[route]();
   $('#main').innerHTML = html;
+  if(route==='admin')ecAdmin.mount();
   bindExtra(route);
   bindEC(route, id);
   if (route === 'login' || route === 'register') authBind(route === 'register');

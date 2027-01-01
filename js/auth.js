@@ -78,7 +78,8 @@ async function ecStartGoogle(){
     ecMessage='Chưa xác nhận được đăng nhập. Kiểm tra mạng hoặc thử lại với Google.';
     if(callback)history.replaceState(null,'',location.pathname+'#login');
   }
-  for(const src of ['js/grade-profile.js','js/app.js?v=7']){
+  await ecAdmin.load();
+  for(const src of ['js/grade-profile.js','js/app.js?v=8']){
     const ok=await new Promise(resolve=>{
       const tag=document.createElement('script');tag.src=src;
       tag.onload=()=>resolve(true);tag.onerror=()=>resolve(false);document.body.append(tag);
