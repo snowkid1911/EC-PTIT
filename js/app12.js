@@ -80,6 +80,7 @@ const titles = {
   'grade-profile': 'Hồ sơ điểm',
   grades: 'Tính điểm',
   curriculum: 'Tài liệu học tập',
+  azota: 'Ôn tập Azota',
   resources: 'Tài liệu học tập',
   search: 'Tìm kiếm',
 };
@@ -643,6 +644,7 @@ function render() {
     'grade-profile': () => gradeProfilePage(),
     grades: () => gradesPage(),
     curriculum: () => curriculumMainPage(),
+    azota: () => azotaPage(),
     resources: () => resourcesPage(),
     search: () => searchPage(),
   }[route]();

@@ -133,7 +133,7 @@ async function ecStartGoogle(){
     if(callback)history.replaceState(null,'',location.pathname+'#login');
   }
   await (loadingAdmin||ecAdmin.load());
-  const scripts=['js/grade-profile.js?v=13','js/app12.js?v=11'];
+  const scripts=['js/grade-profile.js?v=13','js/app12.js?v=12'];
   const results=await Promise.all(scripts.map(src=>new Promise(resolve=>{
     const tag=document.createElement('script');tag.src=src;tag.async=false;
     tag.onload=()=>resolve(true);tag.onerror=()=>resolve(false);document.body.append(tag);

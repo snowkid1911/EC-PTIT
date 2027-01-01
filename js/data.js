@@ -79,17 +79,22 @@ const COURSE_CODES_CASE = Object.fromEntries(Object.entries(COURSE_CODES).map(([
 function courseCode(name) { return COURSE_CODES_CASE[String(name ?? "").toLowerCase().trim()] || ""; }
 function applyCourseCodes(subjects) { for (const sub of subjects) { const code = courseCode(sub.name); if (code) sub.code = code; } }
 // Add shared links here, keyed by exact course name.
-// Dán link đề Azota vào chuỗi rỗng bên cạnh tên môn.
-const COURSE_AZOTA_LINKS = {
-  "Triết học Mác - Lênin": "",
-  "Kinh tế chính trị Mác - Lênin": "",
-  "Chủ nghĩa xã hội Khoa học": "",
-  "Tư tưởng Hồ Chí Minh": "",
-  "Pháp luật đại cương": "",
-  "Lịch sử Đảng Cộng sản Việt Nam": "",
-  "Cơ sở đo lường điện tử": "",
-  "Lý thuyết mạch": "",
-  "Điện tử tương tự": "",
+// Thêm đề bằng một dòng { label: "Chương 1", url: "https://azota.vn/..." }.
+const COURSE_AZOTA_EXAMS = {
+  "Triết học Mác - Lênin": [
+    { label: "Chương 1", url: "" },
+    { label: "Chương 2", url: "" },
+    { label: "Chương 3", url: "" },
+    { label: "Tổng hợp 3 chương", url: "" },
+  ],
+  "Kinh tế chính trị Mác - Lênin": [{ label: "Tổng hợp", url: "" }],
+  "Chủ nghĩa xã hội Khoa học": [{ label: "Tổng hợp", url: "" }],
+  "Tư tưởng Hồ Chí Minh": [{ label: "Tổng hợp", url: "" }],
+  "Pháp luật đại cương": [{ label: "Tổng hợp", url: "" }],
+  "Lịch sử Đảng Cộng sản Việt Nam": [{ label: "Tổng hợp", url: "" }],
+  "Cơ sở đo lường điện tử": [{ label: "Tổng hợp", url: "" }],
+  "Lý thuyết mạch": [{ label: "Tổng hợp", url: "" }],
+  "Điện tử tương tự": [{ label: "Tổng hợp", url: "" }],
 };
 const COURSE_DRIVE_LINKS = {
   "Thiết bị ngoại vi và kỹ thuật ghép nối": "https://drive.google.com/drive/u/0/folders/10yufWwxm-3Rqx-G5xA8eEnveiC5-h-67",
