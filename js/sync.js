@@ -5,7 +5,7 @@ const ecSync = (() => {
   history:['exam_results','id'], runs:['submissions','id']
  };
  const uuid=/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
- let previous=new Map(), pending=new Map(), timer, active, uid, loaded=false;
+ let previous=new Map(), pending=new Map(), timer, active, pulling, uid, loaded=false, lastPull=0;
  let status='Đang kết nối…';
  function notify(text){
    status=text;
@@ -79,8 +79,8 @@ const ecSync = (() => {
        (s.checkedCode??={})[r.problem]=Math.max(s.checkedCode[r.problem]||0,r.date);
        (s.dailyCodes??={})[new Date(r.date).toLocaleDateString('sv-SE')+'|'+r.problem]=true;
      }
-     previous=merged;loaded=true;
-     notify('Đã tải dữ liệu');
+     previous=merged;loaded=true;lastPull=Date.now();
+     notify('Đã đồng bộ');
    }catch{notify('Chưa tải được · Thử lại khi có mạng')}
    EC_BOOT.study=s;
    try{save(s)}catch{notify('Bộ nhớ trình duyệt đầy')}
@@ -155,7 +155,38 @@ const ecSync = (() => {
    }catch{toast('Chưa tải được mã nguồn. Hãy thử lại.')}
    finally{button.disabled=false}
  });
- window.addEventListener('online',()=>{if(uid&&pending.size)push()});
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&uid&&pending.size)push()});
- return {start,save,push,menu,log,historyHTML};
+ async function pull(){
+   if(!uid||!loaded||pulling||active)return false;
+   if(Date.now()-lastPull<30000)return false;
+   pulling=true;
+   try{
+     const s=EC_BOOT.study;if(!s)return false;
+     const names=Object.keys(tables);
+     const lists=await Promise.all(names.map(read));
+     const merged=collect(Object.fromEntries(names.map((n,i)=>[n,lists[i]])));
+     for(const key of pending.keys()){
+       if(previous.has(key))merged.set(key,previous.get(key));else merged.delete(key);
+     }
+     let changed=merged.size!==previous.size;
+     if(!changed)for(const k of merged.keys())if(!previous.has(k)){changed=true;break}
+     for(const name of names)s[name]=[];
+     for(const [key,val] of merged){
+       const i=key.indexOf(':'),name=key.slice(0,i);
+       s[name].push(val===true?key.slice(i+1):val);
+     }
+     for(const list of [s.history,s.runs])list.sort((a,b)=>b.date-a.date);
+     for(const r of s.runs)if(r.passed && /^[\w.-]+$/.test(r.problem)){
+       (s.checkedCode??={})[r.problem]=Math.max(s.checkedCode[r.problem]||0,r.date);
+       (s.dailyCodes??={})[new Date(r.date).toLocaleDateString('sv-SE')+'|'+r.problem]=true;
+     }
+     previous=merged;lastPull=Date.now();
+     try{localStorage.setItem(authStorageKey('ptit-study-hub-v1'),JSON.stringify(s))}catch{}
+     notify(pending.size?'Đang chờ lưu…':'Đã đồng bộ');
+     if(changed && typeof render==='function' && !['#quiz','#lab'].includes(location.hash.split('/')[0]))render();
+     return true;
+   }catch{return false}finally{pulling=false}
+ }
+ window.addEventListener('online',()=>{if(uid&&pending.size)push();else if(uid)pull()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&uid&&pending.size)push();else if(!document.hidden&&uid)pull()});
+ return {start,save,push,pull,menu,log,historyHTML};
 })();

@@ -1,10 +1,12 @@
 const ecPerf=(()=>{
  const ready=new Set(),requests=new Map(),subjects=new Set(EC_BOOT.questions.map(q=>q.subject));
  const modules=['codemirror','clike','matchbrackets','closebrackets'].map(k=>'js/vendor/'+k+'.js');
+ const labStyles=['css/codemirror.css','css/material-palenight.css'];
  const load=src=>{
    if(!requests.has(src)){
-    const item=document.createElement('script');
-    item.src=src;item.async=false;
+    const isCss=src.endsWith('.css');
+    const item=document.createElement(isCss?'link':'script');
+    if(isCss){item.rel='stylesheet';item.href=src;}else{item.src=src;item.async=false;}
     requests.set(src,new Promise((ok,fail)=>{
       item.onload=()=>{ready.add(src);ok()};
       item.onerror=()=>{requests.delete(src);item.remove();fail(Error(src))};
@@ -13,18 +15,25 @@ const ecPerf=(()=>{
    }
    return requests.get(src);
  };
+ const loadSubjects=ids=>{
+   const list=(ids&&ids.length?ids:[...subjects]).filter(k=>subjects.has(k)).map(k=>'js/bank9/'+k+'.js');
+   const missing=list.filter(k=>!ready.has(k));
+   return missing.length?Promise.all(missing.map(load)):Promise.resolve();
+ };
+ const hasSubject=id=>!id||ready.has('js/bank9/'+id+'.js');
  let seq=0;
  function guard(route,id,again){
    const n=++seq, needs=[];
    let ids=[];
    if(route==='subject')ids=[id];
-   if(['exam','search','essay'].includes(route)||(route==='admin'&&ecAdmin.menu()))ids=[...subjects];
-   if(['wrong','saved'].includes(route)){
+   else if(route==='exam'&&id&&subjects.has(id))ids=[id];
+   else if(['exam','search','essay'].includes(route)||(route==='admin'&&ecAdmin.menu()))ids=[...subjects];
+   else if(['wrong','saved'].includes(route)){
      const set=new Set(db[route]);ids=[...new Set(db.questions.filter(q=>set.has(q.id)).map(q=>q.subject))];
    }
    for(const k of ids)if(subjects.has(k))needs.push('js/bank9/'+k+'.js');
    if(['mock','lab'].includes(route))needs.push('js/bank9/tasks.js');
-   if(route==='lab')needs.push(...modules);
+   if(route==='lab')needs.push(...labStyles,...modules);
    const missing=needs.filter(k=>!ready.has(k));if(!missing.length)return false;
    const main=document.getElementById('main');
    main.innerHTML='<div class="loading" role="status">Đang tải nội dung…</div>';
@@ -42,5 +51,5 @@ const ecPerf=(()=>{
    }
  }
  function tasks(rows){for(const t of rows)Object.assign(problems.get(t.id),t)}
- return {guard,fill,tasks};
+ return {guard,fill,tasks,loadSubjects,hasSubject};
 })();

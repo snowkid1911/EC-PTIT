@@ -668,7 +668,14 @@ function render() {
       $('#availableCount').textContent = `Có ${n} câu trắc nghiệm trong ngân hàng.`;
     };
     count();
-    $('#examSubject').onchange = count;
+    $('#examSubject').onchange = () => {
+      const sub = $('#examSubject').value;
+      const list = sub ? [sub] : [];
+      $('#availableCount').textContent = 'Đang tải câu hỏi môn đã chọn…';
+      ecPerf.loadSubjects(list).then(count, () => {
+        $('#availableCount').textContent = 'Chưa tải được câu hỏi. Hãy kiểm tra mạng.';
+      });
+    };
     $('#examForm').onsubmit = (e) => {
       e.preventDefault();
       let sub = $('#examSubject').value,

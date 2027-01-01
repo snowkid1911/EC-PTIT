@@ -81,11 +81,10 @@ async function ecStartGoogle(){
     if(callback)history.replaceState(null,'',location.pathname+'#login');
   }
   await (loadingAdmin||ecAdmin.load());
-  for(const src of ['js/grade-profile.js','js/app9.js']){
-    const ok=await new Promise(resolve=>{
-      const tag=document.createElement('script');tag.src=src;
-      tag.onload=()=>resolve(true);tag.onerror=()=>resolve(false);document.body.append(tag);
-    });
-    if(!ok){document.getElementById('main').textContent='Chưa tải được ứng dụng. Hãy tải lại trang.';break}
-  }
+  const scripts=['js/grade-profile.js','js/app9.js?v=11'];
+  const results=await Promise.all(scripts.map(src=>new Promise(resolve=>{
+    const tag=document.createElement('script');tag.src=src;tag.async=false;
+    tag.onload=()=>resolve(true);tag.onerror=()=>resolve(false);document.body.append(tag);
+  })));
+  if(results.some(ok=>!ok))document.getElementById('main').textContent='Chưa tải được ứng dụng. Hãy tải lại trang.';
 }
