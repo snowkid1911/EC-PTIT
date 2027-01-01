@@ -1,0 +1,7 @@
+{
+ "id":"./","name":"Ôn thi EC PTIT","short_name":"Ôn thi EC","lang":"vi",
+ "scope":"./","start_url":"./#home","display":"standalone",
+ "theme_color":"#1555d9","background_color":"#f5f7fc",
+ "icons":[{"src":"assets/ec-192.png","type":"image/png","sizes":"192x192"},{"src":"assets/ec-512.png","type":"image/png","sizes":"512x512"}],
+ "shortcuts":[{"name":"Trắc nghiệm","url":"./#subjects"},{"name":"Lập trình","url":"./#code"}]
+}
